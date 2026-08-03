@@ -1,0 +1,149 @@
+# reserve_life_priority.yaml
+#
+# Normalization hierarchy for GOGET's ~200+ reserves classification labels.
+# Used by compute_reserve_life.py to produce a single canonical reserves
+# estimate per field (Unit ID) for the R/P ratio calculation.
+#
+# Rule: for each Unit ID, if multiple reserves rows exist, keep only the row
+# with the highest-priority classification from the list below.
+# Priority order: proved > probable > possible > resource
+#
+# Fields with no classifiable reserves (e.g. "geological", "estimated") that
+# don't map to any category are excluded from the R/P calculation but remain
+# on the map as plotted points.
+#
+# To extend: append labels to the appropriate list. Pipeline picks them up on
+# the next run — no code changes required.
+
+priority_order:
+  - proved
+  - probable
+  - possible
+  - resource
+
+label_mappings:
+  proved:
+    # Standard SPE/SEC proved reserve labels
+    - "1P"
+    - "1P reserves"
+    - "1p reserves"
+    - "Proved"
+    - "proved"
+    - "proved reserves"
+    - "proven reserves"
+    - "proven reserve"
+    - "proven"
+    - "Proved Developed"
+    - "remaining proved reserves"
+    - "proved ultimate production"
+    - "gross proved reserves"
+    # Russian/CIS classification equivalents to proved
+    - "A + B1 + C1"
+    - "A + B1"
+    - "AB1B2"
+    - "ABC1"
+    - "ABC1 + C2"
+    - "C1"
+    - "А + В + С1"
+    - "А + В1 + С1"
+    # Misc
+    - "commercial reserves"
+    - "primary reserves"
+    - "secure reserves"
+    - "controlled reserves"
+
+  probable:
+    # Standard 2P (proved + probable)
+    - "2P"
+    - "2P reserves"
+    - "2p reserves"
+    - "2p Reserves"
+    - "Proved + Probable"
+    # "Remaining reserves" maps to probable as the most common interpretation
+    - "remaining reserves"
+    - "Remaining reserves"
+    - "Remaining Reserves"
+    - "remaining recoverable reserves"
+    - "Remaining recoverable reserves"
+    - "Remaining Recoverable Reserves"
+    - "recoverable reserves"
+    - "Recoverable reserves"
+    - "Recoverable Reserves"
+    - "initial recoverable reserves"
+    - "estimated recoverable reserves"
+    - "estimated recoverable resources"
+    - "recoverable"
+    - "balance reserves"
+    - "remaining calculated reserves"
+    - "remaining economically recoverable volumes"
+    # Russian 2P equivalent
+    - "C1 + C2"
+    - "B2 + C2"
+    - "А + В1 + В2 + С1"
+    - "АВС1+С2"
+    - "АВС1 + С2"
+
+  possible:
+    - "3P"
+    - "3P reserves"
+    - "3p"
+    - "probable reserves"
+    - "possible reserves"
+    - "C2"
+    - "С2"
+    - "С2 recoverable reserves"
+    - "secondary reserves"
+
+  resource:
+    # Contingent and prospective resources — not reserves, lower confidence
+    - "2C"
+    - "2C Contingent Resources"
+    - "2C contingent resources"
+    - "2c contingent resources"
+    - "2c"
+    - "2C resources"
+    - "contingent resources"
+    - "Contingent"
+    - "prospective resources"
+    - "Prospective"
+    - "gross prospective resource (mean)"
+    - "P50 Prospective Resources"
+    - "P50 prospective resources"
+    - "unrisked prospective resources"
+    - "gross mean contingent resources"
+    # In-place volumes — not recoverable estimates
+    - "volume in place"
+    - "GIIP"
+    - "static GIIP"
+    - "STOIIP"
+    - "STIIOP"
+    - "oil in place"
+    - "gas in place"
+    - "Gas in place"
+    - "original oil in place"
+    - "original gas in place"
+    - "gas initially in place"
+    - "condensate in place"
+    - "original volume in place"
+    - "in place reserves"
+    - "in place volume"
+    - "in place reserve"
+    - "initial hydrocarbons in place"
+    - "estimated oil-in-place"
+    - "estimated gas-in-place"
+    - "estimated in place"
+    # EUR / ultimate recovery
+    - "EUR"
+    - "ultimate recovery"
+    - "ultimate recoverable resources"
+    - "Ultimate recoverable resources"
+    - "proven ultimate recoverable reserves"
+    - "calculated ultimate recovery"
+    - "ultimate expected recovery"
+    # Economic / regulatory
+    - "economic resources (PGI)"
+    - "recoverable cushion gas"
+    - "5F"
+    - "7F"
+    - "4F"
+    - "2F"

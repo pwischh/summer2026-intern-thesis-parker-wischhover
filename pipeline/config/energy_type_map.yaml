@@ -1,0 +1,56 @@
+# energy_type_map.yaml
+#
+# Maps Power Tracker's Type field values to the 6 canonical energy types
+# used throughout the app. Applied by load_power.py at load time.
+#
+# GOGET fields are classified as oil or gas from their source sheet structure
+# (fuel_type field: "oil", "gas", "oil and gas", "gas and condensate").
+# This file only applies to Power Tracker rows.
+#
+# Canonical types: oil | gas | solar | wind | coal | other_clean
+#
+# Type 'oil' has no Power Tracker entries — Power Tracker oil/gas units are
+# classified as 'gas' for display (they are gas-fired generation assets).
+
+canonical_types:
+  - oil
+  - gas
+  - solar
+  - wind
+  - coal
+  - other_clean
+
+mappings:
+  solar:
+    - "utility-scale solar"
+    - "distributed solar"
+    - "rooftop solar"
+
+  wind:
+    - "wind"
+
+  coal:
+    - "coal"
+
+  gas:
+    - "oil/gas"        # Power Tracker combined oil/gas generation → display as gas
+
+  other_clean:
+    - "hydropower"
+    - "geothermal"
+    - "bioenergy"
+    - "nuclear"
+
+  # Types not mapped fall through to null energy_type.
+  # These are logged as warnings by load_power.py on each run so unmapped
+  # values are visible without failing the pipeline.
+
+# GOGET fuel_type → canonical energy_type mapping (for reference)
+# Applied in load_goget.py, not here.
+goget_fuel_map:
+  oil:
+    - "oil"
+    - "oil and gas"      # mixed fields classified as oil for point display
+  gas:
+    - "gas"
+    - "gas and condensate"

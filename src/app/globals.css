@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+@keyframes map-ping {
+  0%   { transform: scale(1);   opacity: 0.65; }
+  100% { transform: scale(3.2); opacity: 0;    }
+}
+
+.pulse-ring {
+  animation: map-ping 1.6s ease-out infinite;
+  transform-box: fill-box;   /* scale from the circle's own center */
+  transform-origin: center;
+}
+
+.is-zooming .pulse-ring {
+  animation-play-state: paused;
+}
+
+
+@keyframes drawerIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

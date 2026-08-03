@@ -1,0 +1,365 @@
+# company_aliases.yaml
+#
+# Single source of truth for company name matching across both datasets.
+# The pipeline reads this file exclusively — no company names are hardcoded
+# anywhere else. To add any company (major or non-major), append an entry here
+# and re-run: python pipeline/run_pipeline.py
+#
+# Matching algorithm (per row):
+#   1. Concatenate Operator / Owner(s) / Parent(s) into one lowercase string.
+#   2. Check operator_terms against the full concatenated string (substring match).
+#   3. Check parent_terms against the Parent(s) field only (more permissive).
+#   4. If any match found, check blocklist — reject if any blocklist entry appears.
+#   5. A row can match multiple companies (joint ventures get all matching companies).
+#
+# Fields:
+#   canonical_name  : display name used everywhere in the app
+#   ticker          : stock ticker as displayed in the UI (null for private / non-listed)
+#   yf_ticker       : optional — yfinance symbol when it differs from the display
+#                     ticker (foreign listings need an exchange suffix, e.g. ENI.MI)
+#   slug            : URL-safe lowercase ID used in API routes (/api/stats/[slug])
+#   is_major        : true = shown by default in selector; false = search-only
+#   operator_terms  : case-insensitive substrings matched against Operator+Owner(s)+Parent(s)
+#   parent_terms    : case-insensitive substrings matched against Parent(s) only
+#   blocklist       : reject match if any of these appear in the same ownership string
+
+companies:
+  - canonical_name: "ExxonMobil"
+    ticker: "XOM"
+    slug: "exxonmobil"
+    is_major: true
+    operator_terms:
+      - "ExxonMobil"
+      - "Exxon Mobil"
+      - "Exxon Mobil Corp"
+    parent_terms:
+      - "Exxon Mobil Corp"
+    blocklist: []
+    # NOTE: "Esso" intentionally excluded from operator_terms.
+    # "Unipessoal" (common in Portuguese company names) contains "esso" as a
+    # substring and causes false positives at scale. ExxonMobil's European Esso
+    # brand assets use "Exxon Mobil Corp" in the Parent(s) field, captured above.
+
+  - canonical_name: "Shell"
+    ticker: "SHEL"
+    slug: "shell"
+    is_major: true
+    operator_terms:
+      - "Shell"
+      - "Shell Plc"
+      - "Shell Exploration"
+      - "Shell International"
+    parent_terms:
+      - "Shell plc"
+    blocklist: []
+
+  - canonical_name: "TotalEnergies"
+    ticker: "TTE"
+    slug: "totalenergies"
+    is_major: true
+    operator_terms:
+      - "TotalEnergies"
+      - "Total E&P"
+      - "Total Austral"
+      - "TotalEnergies EP"
+      - "Total SE"
+    parent_terms:
+      - "TotalEnergies SE"
+    blocklist: []
+
+  - canonical_name: "BP"
+    ticker: "BP"
+    slug: "bp"
+    is_major: true
+    operator_terms:
+      - " BP "            # space-padded: prevents "Aker BP" false match
+      - "BP Exploration"
+      - "BPX Operating"
+      - "BPX Energy"
+      - "BP Trinidad"
+      - "BP Mauritania"
+      - "BP Azerbaijan"
+    parent_terms:
+      - "BP plc"
+    blocklist:
+      - "Aker BP"         # Norwegian E&P company — unrelated to BP plc
+
+  - canonical_name: "Chevron"
+    ticker: "CVX"
+    slug: "chevron"
+    is_major: true
+    operator_terms:
+      - "Chevron"
+      - "Chevron Corp"
+      - "Chevron USA"
+    parent_terms:
+      - "Chevron Corp"
+    blocklist: []
+
+  - canonical_name: "ConocoPhillips"
+    ticker: "COP"
+    slug: "conocophillips"
+    is_major: true
+    operator_terms:
+      - "ConocoPhillips"
+    parent_terms:
+      - "ConocoPhillips Corp"
+    blocklist: []
+
+  - canonical_name: "Petrobras"
+    ticker: "PBR"
+    slug: "petrobras"
+    is_major: true
+    operator_terms:
+      - "Petrobras"
+      - "Petróleo Brasileiro"
+    parent_terms:
+      - "Petróleo Brasileiro SA"
+    blocklist: []
+
+  # ── Non-majors ────────────────────────────────────────────────────────────
+  # These appear in the typeahead search (is_major: false) but are not shown
+  # by default. Add any operator here to make it a first-class company in the
+  # selector and side panel. Financial stats (factor betas, Brent sensitivity)
+  # will be null for non-majors unless financial_stats.json is extended.
+
+  - canonical_name: "Equinor"
+    ticker: "EQNR"
+    slug: "equinor"
+    is_major: false
+    operator_terms:
+      - "Equinor"
+      - "Statoil"
+    parent_terms:
+      - "Equinor ASA"
+    blocklist: []
+
+  - canonical_name: "Eni"
+    ticker: "ENI"
+    yf_ticker: "ENI.MI"     # Milan listing — bare "ENI" does not resolve on yfinance
+    slug: "eni"
+    is_major: false
+    operator_terms:
+      - "Eni"
+      - "Eni S.p.A"
+    parent_terms:
+      - "Eni SpA"
+      - "Eni S.p.A"
+    blocklist: []
+
+  - canonical_name: "Repsol"
+    ticker: "REP"
+    yf_ticker: "REP.MC"     # Madrid listing — bare "REP" does not resolve on yfinance
+    slug: "repsol"
+    is_major: false
+    operator_terms:
+      - "Repsol"
+    parent_terms:
+      - "Repsol SA"
+    blocklist: []
+
+  - canonical_name: "Harbour Energy"
+    ticker: "HBR"
+    yf_ticker: "HBR.L"      # London listing
+    slug: "harbour-energy"
+    is_major: false
+    operator_terms:
+      - "Harbour Energy"      # full term only — bare "Harbour" matches China Harbour Engineering, Taicang Harbour, etc.
+    parent_terms:
+      - "Harbour Energy PLC"
+    blocklist: []
+
+  - canonical_name: "Vår Energi"
+    ticker: "VAR"
+    yf_ticker: "VAR.OL"     # Oslo listing
+    slug: "var-energi"
+    is_major: false
+    operator_terms:
+      - "Vår Energi"
+    parent_terms:
+      - "Vår Energi AS"
+    blocklist: []
+
+  - canonical_name: "Ecopetrol"
+    ticker: "EC"
+    slug: "ecopetrol"
+    is_major: false
+    operator_terms:
+      - "Ecopetrol"
+    parent_terms:
+      - "Ecopetrol SA"
+    blocklist: []
+
+  - canonical_name: "Occidental Petroleum"
+    ticker: "OXY"
+    slug: "occidental"
+    is_major: false
+    operator_terms:
+      # Bare "Oxy"/"Occidental" excluded — they match African Oxygen, Occidental College,
+      # Citicore Solar Negros Occidental, Generadora Eléctrica Occidental, etc.
+      - "Occidental Petroleum"
+      - "Occidental Permian"
+      - "Oxy Usa"
+    parent_terms:
+      - "Occidental Petroleum Corp"
+    blocklist: []
+
+  - canonical_name: "APA Corp"
+    ticker: "APA"
+    slug: "apa-corp"
+    is_major: false
+    operator_terms:
+      - "Apache"              # APA Corp's operating subsidiaries (Apache Corp, Apache Egypt)
+    parent_terms:
+      - "APA Corp"
+    blocklist: []
+
+  - canonical_name: "INPEX"
+    ticker: "1605"
+    yf_ticker: "1605.T"     # Tokyo listing
+    slug: "inpex"
+    is_major: false
+    operator_terms:
+      - "INPEX"
+    parent_terms:
+      - "INPEX Corp"
+    blocklist: []
+
+  - canonical_name: "Woodside Energy"
+    ticker: "WDS"
+    slug: "woodside"
+    is_major: false
+    operator_terms:
+      - "Woodside"
+    parent_terms:
+      - "Woodside Energy Group Ltd"
+    blocklist: []
+
+  - canonical_name: "Aker BP"
+    ticker: "AKRBP"
+    yf_ticker: "AKRBP.OL"   # Oslo listing
+    slug: "aker-bp"
+    is_major: false
+    operator_terms:
+      - "Aker BP"
+    parent_terms:
+      - "Aker BP ASA"
+    blocklist: []
+
+  # ── State-linked but publicly listed ────────────────────────────────────
+  # These NOCs carved out a minority stake as a separately traded entity.
+  # Matching targets only that listed subsidiary's branded operations —
+  # the unlisted parent conglomerate (China National Petroleum Corp /
+  # China National Offshore Oil Corp) is deliberately NOT matched, since
+  # its non-listed assets aren't part of the ticker's equity.
+
+  - canonical_name: "Saudi Aramco"
+    ticker: "2222"
+    yf_ticker: "2222.SR"    # Tadawul (Riyadh) listing
+    slug: "aramco"
+    is_major: false
+    operator_terms:
+      - "Saudi Arabian Oil"
+      - "Aramco"
+    parent_terms:
+      - "Saudi Arabian Oil Co"
+    blocklist: []
+
+  - canonical_name: "CNOOC"
+    ticker: "883"
+    yf_ticker: "0883.HK"    # Hong Kong listing
+    slug: "cnooc"
+    is_major: false
+    operator_terms:
+      - "CNOOC"
+    parent_terms:
+      - "CNOOC Ltd"
+    blocklist: []
+
+  - canonical_name: "PetroChina"
+    ticker: "857"
+    yf_ticker: "0857.HK"    # Hong Kong listing
+    slug: "petrochina"
+    is_major: false
+    operator_terms:
+      - "PetroChina"
+    parent_terms:
+      - "PetroChina Co Ltd"
+    blocklist: []
+
+  - canonical_name: "Sinopec"
+    ticker: "386"
+    yf_ticker: "0386.HK"    # Hong Kong listing
+    slug: "sinopec"
+    is_major: false
+    operator_terms:
+      - "Sinopec"
+    parent_terms:
+      - "Sinopec Corp"
+      - "China Petroleum & Chemical Corp"
+    blocklist: []
+
+  - canonical_name: "ORLEN"
+    ticker: "PKN"
+    yf_ticker: "PKN.WA"     # Warsaw listing
+    slug: "orlen"
+    is_major: false
+    operator_terms:
+      - "ORLEN"
+    parent_terms:
+      - "ORLEN SA"
+    blocklist: []
+
+  - canonical_name: "Origin Energy"
+    ticker: "ORG"
+    yf_ticker: "ORG.AX"     # Australian Securities Exchange listing
+    slug: "origin-energy"
+    is_major: false
+    operator_terms:
+      - "Origin Energy"
+    parent_terms:
+      - "Origin Energy Ltd"
+    blocklist: []
+
+  - canonical_name: "Chubu Electric Power"
+    ticker: "9502"
+    yf_ticker: "9502.T"     # Tokyo listing
+    slug: "chubu-electric"
+    is_major: false
+    operator_terms:
+      - "Chubu Electric Power"
+    parent_terms:
+      - "Chubu Electric Power Co Inc"
+    blocklist: []
+
+  - canonical_name: "Osaka Gas"
+    ticker: "9532"
+    yf_ticker: "9532.T"     # Tokyo listing
+    slug: "osaka-gas"
+    is_major: false
+    operator_terms:
+      - "Osaka Gas"
+    parent_terms:
+      - "Osaka Gas Co Ltd"
+    blocklist: []
+
+  - canonical_name: "Tokyo Gas"
+    ticker: "9531"
+    yf_ticker: "9531.T"     # Tokyo listing
+    slug: "tokyo-gas"
+    is_major: false
+    operator_terms:
+      - "Tokyo Gas"
+    parent_terms:
+      - "Tokyo Gas Co Ltd"
+    blocklist: []
+
+  - canonical_name: "Pampa Energía"
+    ticker: "PAM"
+    slug: "pampa-energia"
+    is_major: false
+    operator_terms:
+      - "Pampa Energia"
+    parent_terms:
+      - "Pampa Energia SA"
+    blocklist: []

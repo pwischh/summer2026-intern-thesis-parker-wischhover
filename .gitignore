@@ -1,0 +1,27 @@
+# Docs
+docs/
+
+# Data
+data/
+
+# Secrets / env
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store

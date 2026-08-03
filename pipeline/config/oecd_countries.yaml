@@ -1,0 +1,77 @@
+# oecd_countries.yaml
+#
+# Static list of OECD member countries (38 members as of 2024).
+# Applied by enrich_oecd.py to add is_oecd: true/false to every asset row.
+# Matched against the Country/Area field in both GOGET and Power Tracker.
+#
+# Country names reflect how they appear in GEM datasets (Global Energy Monitor).
+# Variants listed where GEM uses non-standard names.
+# Unmatched countries → is_oecd: null (rendered as neutral on the map).
+#
+# To update membership: add/remove from the oecd list below and re-run pipeline.
+
+oecd:
+  - "Australia"
+  - "Austria"
+  - "Belgium"
+  - "Canada"
+  - "Chile"
+  - "Colombia"
+  - "Costa Rica"
+  - "Czech Republic"
+  - "Czechia"              # GEM variant for Czech Republic
+  - "Denmark"
+  - "Estonia"
+  - "Finland"
+  - "France"
+  - "Germany"
+  - "Greece"
+  - "Hungary"
+  - "Iceland"
+  - "Ireland"
+  - "Israel"
+  - "Italy"
+  - "Japan"
+  - "South Korea"
+  - "Korea"                # GEM short form
+  - "Korea, Republic of"   # UN formal name
+  - "Latvia"
+  - "Lithuania"
+  - "Luxembourg"
+  - "Mexico"
+  - "Netherlands"
+  - "New Zealand"
+  - "Norway"
+  - "Poland"
+  - "Portugal"
+  - "Slovak Republic"
+  - "Slovakia"             # GEM variant
+  - "Slovenia"
+  - "Spain"
+  - "Sweden"
+  - "Switzerland"
+  - "Turkey"
+  - "Türkiye"              # official name since 2022
+  - "United Kingdom"
+  - "United States"
+  - "United States of America" # UN formal name
+
+# Countries confirmed non-OECD (spot-check for data quality validation).
+# The pipeline does not use this list for logic — only the oecd list above
+# determines is_oecd. This section is documentation only.
+non_oecd_examples:
+  - "China"
+  - "India"
+  - "Russia"
+  - "Saudi Arabia"
+  - "Brazil"
+  - "Indonesia"
+  - "Nigeria"
+  - "Angola"
+  - "Iraq"
+  - "United Arab Emirates"
+  - "Kazakhstan"
+  - "Algeria"
+  - "Egypt"
+  - "Libya"
+  - "Qatar"

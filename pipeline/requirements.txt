@@ -1,0 +1,10 @@
+pandas>=2.1
+openpyxl
+pyarrow
+duckdb
+pyyaml
+python-dotenv
+# financial stats (compute_financial_stats.py only — requires network + FRED_KEY)
+yfinance
+statsmodels
+requests
